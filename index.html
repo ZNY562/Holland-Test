@@ -7,6 +7,7 @@
   <title>霍兰德职业兴趣自测：寻找你的天命工作</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script>tailwind.config={theme:{extend:{fontFamily:{serif:['Noto Serif SC','Source Han Serif SC','serif']}}}}</script>
   <style>
     :root {
@@ -351,7 +352,7 @@
         margin-top: 1.5rem;
       }
 
-      #result > p:last-child {
+      #resultDisclaimer {
         font-size: .7rem;
         line-height: 1.7;
       }
@@ -752,7 +753,60 @@
       color: var(--dimension-color);
     }
 
-    #result > p:last-child {
+    #poster-area {
+      overflow: hidden;
+      border: 1px solid rgba(85, 215, 255, .24);
+      background:
+        radial-gradient(ellipse at 92% 4%, rgba(85, 215, 255, .13), transparent 34%),
+        radial-gradient(ellipse at 4% 96%, rgba(159, 131, 255, .12), transparent 38%),
+        linear-gradient(145deg, #0d1a2a 0%, #101a30 58%, #0b192b 100%);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+
+    #poster-area .poster-core-card {
+      border-color: rgba(85, 215, 255, .25);
+      background: linear-gradient(135deg, rgba(85, 215, 255, .11), rgba(159, 131, 255, .13) 55%, rgba(13, 26, 42, .9));
+    }
+
+    #poster-area .poster-radar-card {
+      border-color: rgba(132, 165, 204, .24);
+      background: rgba(7, 17, 31, .55);
+    }
+
+    .poster-source {
+      margin-top: 1.25rem;
+      border-top: 1px solid rgba(85, 215, 255, .16);
+      padding-top: .85rem;
+      color: var(--muted-dim);
+      font-size: .7rem;
+      letter-spacing: .16em;
+      text-align: center;
+    }
+
+    #posterButton {
+      border: 1px solid rgba(189, 232, 255, .42);
+      background: linear-gradient(105deg, #55d7ff 0%, #83b9ff 52%, #ae91ff 100%);
+      color: #07111f;
+      box-shadow: 0 12px 34px rgba(85, 174, 255, .23), inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+
+    #posterButton:not(:disabled):hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 16px 40px rgba(85, 174, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+    }
+
+    #posterButton:focus-visible {
+      outline: 2px solid #dff8ff;
+      outline-offset: 4px;
+    }
+
+    #posterButton:disabled {
+      cursor: wait;
+      opacity: .72;
+    }
+
+    #resultDisclaimer {
       color: var(--muted-dim);
     }
 
@@ -794,8 +848,11 @@
     </section>
     <section id="result" class="screen hidden-screen w-full max-w-4xl">
       <header class="mb-8 text-center"><div class="text-xs tracking-[.35em] text-amber-400">YOUR CAREER INTERESTS</div><h2 class="mt-3 font-serif text-2xl text-slate-100 sm:text-3xl md:text-4xl">你的职业倾向图谱</h2><p class="mt-2 text-sm text-slate-400">二十四次选择，拼出你的天赋赛道</p></header>
-      <article class="relative mb-6 overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-400/10 via-slate-800/80 to-slate-900 p-6 text-center shadow-xl sm:p-9 md:p-12"><div class="text-xs tracking-[.3em] text-amber-400">职业基因 · YOUR CAREER DNA</div><h3 id="titleText" class="mt-4 font-serif text-5xl font-semibold leading-tight tracking-wide text-amber-300 sm:text-6xl md:text-7xl"></h3><p id="dimensionChain" class="mt-3 text-sm tracking-widest text-slate-300 sm:text-base"></p><p id="titleLabel" class="mt-5 text-xl font-semibold text-amber-200 sm:text-2xl"></p><p id="titleQuote" class="mx-auto mt-4 max-w-2xl text-sm italic leading-7 text-slate-300 sm:text-base sm:leading-8"></p></article>
-      <article class="mb-6 rounded-2xl border border-slate-700/70 bg-slate-800/40 p-4 sm:p-6"><div class="mb-1 text-center"><h3 class="font-serif text-xl text-slate-100">你的职业兴趣雷达图</h3><p class="mt-1 text-xs text-slate-500">得分越高，代表本次回答中该职业倾向出现得越频繁</p></div><div id="radar" role="img" aria-label="霍兰德六维职业兴趣雷达图"></div></article>
+      <div id="poster-area" class="mb-7 rounded-3xl p-4 sm:p-6 md:p-8">
+        <article class="poster-core-card relative mb-5 overflow-hidden rounded-3xl border p-6 text-center shadow-xl sm:p-9 md:p-12"><div class="text-xs tracking-[.3em] text-amber-400">职业基因 · YOUR CAREER DNA</div><h3 id="titleText" class="mt-4 font-serif text-5xl font-semibold leading-tight tracking-wide text-amber-300 sm:text-6xl md:text-7xl"></h3><p id="dimensionChain" class="mt-3 text-sm tracking-widest text-slate-300 sm:text-base"></p><p id="titleLabel" class="mt-5 text-xl font-semibold text-amber-200 sm:text-2xl"></p><p id="titleQuote" class="mx-auto mt-4 max-w-2xl text-sm italic leading-7 text-slate-300 sm:text-base sm:leading-8"></p></article>
+        <article class="poster-radar-card rounded-2xl border p-4 sm:p-6"><div class="mb-1 text-center"><h3 class="font-serif text-xl text-slate-100">你的职业兴趣雷达图</h3><p class="mt-1 text-xs text-slate-400">得分越高，代表本次回答中该职业倾向出现得越频繁</p></div><div id="radar" role="img" aria-label="霍兰德六维职业兴趣雷达图"></div></article>
+        <p class="poster-source">测试来源：你的天赋赛道</p>
+      </div>
       <section class="mb-7" aria-labelledby="talentHeading"><div class="mb-4"><div class="text-xs tracking-[.25em] text-amber-400">YOUR TALENTS</div><h3 id="talentHeading" class="mt-2 font-serif text-2xl text-slate-100">天赋拆解</h3></div><div id="talentCards" class="grid gap-3 sm:grid-cols-3"></div></section>
       <section class="mb-7" aria-labelledby="careerGuideHeading"><div class="mb-4"><div class="text-xs tracking-[.25em] text-amber-400">CAREER FIELD GUIDE</div><h3 id="careerGuideHeading" class="mt-2 font-serif text-2xl text-slate-100">职场生存指南</h3></div><div class="grid gap-4 md:grid-cols-2"><article class="career-fit-card rounded-2xl border border-emerald-400/20 bg-emerald-400/[.05] p-5 sm:p-6"><h4 class="mb-4 flex items-center gap-2 text-lg font-semibold text-emerald-300"><span aria-hidden="true">✓</span>【高能适配区】</h4><ul id="careerFitList" class="space-y-2 text-sm leading-6 text-slate-200"></ul><p id="careerEnvironment" class="mt-4 border-t border-emerald-400/15 pt-3 text-xs leading-6 text-slate-400"></p></article><article class="career-risk-card rounded-2xl border border-amber-400/20 bg-amber-400/[.04] p-5 sm:p-6"><h4 class="mb-4 flex items-center gap-2 text-lg font-semibold text-amber-200"><span aria-hidden="true">⚠</span>【能量消耗区】</h4><ul id="energyDrainList" class="space-y-2 text-sm leading-6 text-slate-200"></ul></article></div></section>
       <section class="mb-6 overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-800/40">
@@ -805,10 +862,17 @@
         </button>
         <div id="dimensionReportPanel" class="accordion-panel" aria-hidden="true" inert>
           <div id="dimensionReportList" class="border-t border-slate-700/70 px-4 sm:px-5"></div>
+          <p class="mx-4 mt-6 border-t border-dashed border-slate-200/20 pt-4 pb-4 text-xs leading-relaxed text-slate-400 text-justify sm:mx-5">“【分析师寄语】本测试基于日常场景直觉选择生成。任何测评工具都无法完全定义一个人，如果你的前三维度分差极小（≤2分），说明你是一个极其罕见的‘复合型人才’，请结合自身的实际经历综合评估。真正的答案，永远在你自己的行动里。”</p>
         </div>
       </section>
       <button id="restartBtn" class="mx-auto mt-8 block rounded-full border border-amber-400/70 px-8 py-3 text-amber-300 transition hover:bg-amber-400 hover:text-slate-950">重新测试</button>
-      <p class="mt-5 text-center text-xs text-slate-600">结果用于探索职业兴趣与天赋赛道，不构成能力或职业发展的固定定义。</p>
+      <p id="resultDisclaimer" class="mt-5 text-center text-xs text-slate-600">结果用于探索职业兴趣与天赋赛道，不构成能力或职业发展的固定定义。</p>
+      <button id="posterButton" class="mx-auto mt-7 flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-semibold transition" type="button" aria-busy="false">
+        <svg id="posterDownloadIcon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+        <svg id="posterLoadingIcon" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"/><path class="opacity-80" fill="currentColor" d="M12 3a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6V3z"/></svg>
+        <span id="posterButtonText">保存专属天赋海报</span>
+      </button>
+      <p id="posterStatus" class="mt-3 min-h-5 text-center text-xs text-slate-400" role="status" aria-live="polite"></p>
     </section>
   </main>
 <script>const SCORE_PER_ANSWER = 1;
@@ -1289,6 +1353,40 @@ function showResults(){
     chart.setOption({animationDuration:700,tooltip:{trigger:'item',backgroundColor:'rgba(7,17,31,.97)',borderColor:'rgba(85,215,255,.38)',textStyle:{color:'#e9f3ff'},formatter:params=>params.name+'<br>'+params.value.map((value,index)=>dimensionNames[topSix[index][0]]+'：'+value+'分').join('<br>')},radar:{center:['50%','53%'],radius:'66%',indicator:topSix.map(([name])=>({name:dimensionNames[name],max:Math.max(SCORE_PER_ANSWER,dimensionMaxScores[name])})),axisName:{color:'#c5d4e4',fontSize:12,formatter:name=>{const letter=dimensions.find(key=>name===dimensionNames[key]);return letter?`{${letter}|${name}}`:name},rich:Object.fromEntries(dimensions.map(letter=>[letter,{color:dimensionColors[letter],fontWeight:700}]))},axisLine:{lineStyle:{color:'rgba(132,165,204,.34)'}},splitLine:{lineStyle:{color:'rgba(132,165,204,.22)'}},splitArea:{areaStyle:{color:['rgba(18,36,58,.18)','rgba(159,131,255,.045)']}}},series:[{type:'radar',data:[{value:topSix.map(([,score])=>score),name:'你的职业倾向',symbol:'circle',symbolSize:7,lineStyle:{color:'#55d7ff',width:2},itemStyle:{color:'#55d7ff',borderColor:'#dffbff',borderWidth:1},areaStyle:{color:'rgba(85,215,255,.18)'}}]}]});chart.resize();
   });
 }function restart(){userScores=Object.fromEntries(dimensions.map(name=>[name,0]));userAnswers=Array(questions.length).fill(null);questionIndex=0;resetDimensionReport();if(chart){chart.dispose();chart=null}showScreen('welcome')}
+document.getElementById('posterButton').addEventListener('click',async()=>{
+  const button=document.getElementById('posterButton');
+  if(button.disabled)return;
+  const buttonText=document.getElementById('posterButtonText');
+  const downloadIcon=document.getElementById('posterDownloadIcon');
+  const loadingIcon=document.getElementById('posterLoadingIcon');
+  const status=document.getElementById('posterStatus');
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  buttonText.textContent='正在生成...';
+  downloadIcon.classList.add('hidden');
+  loadingIcon.classList.remove('hidden');
+  status.textContent='';
+  try{
+    if(typeof window.html2canvas!=='function')throw new Error('html2canvas 未能加载');
+    if(document.fonts?.ready)await document.fonts.ready;
+    const poster=document.getElementById('poster-area');
+    const canvas=await window.html2canvas(poster,{backgroundColor:'#0d1a2a',scale:Math.min(3,Math.max(2,window.devicePixelRatio||1)),useCORS:true,logging:false});
+    const download=document.createElement('a');
+    download.download='我的职业天赋代码.png';
+    download.href=canvas.toDataURL('image/png');
+    download.click();
+    status.textContent='海报已生成，下载已开始。';
+  }catch(error){
+    console.error('海报生成失败：',error);
+    status.textContent='生成失败，请检查网络后重试。';
+  }finally{
+    button.disabled=false;
+    button.setAttribute('aria-busy','false');
+    buttonText.textContent='保存专属天赋海报';
+    downloadIcon.classList.remove('hidden');
+    loadingIcon.classList.add('hidden');
+  }
+});
 document.getElementById('startBtn').addEventListener('click',()=>{questionIndex=0;userScores=Object.fromEntries(dimensions.map(name=>[name,0]));userAnswers=Array(questions.length).fill(null);renderQuestion();showScreen('quiz')});document.getElementById('previousBtn').addEventListener('click',goToPreviousQuestion);document.getElementById('restartBtn').addEventListener('click',restart);window.addEventListener('resize',()=>chart?.resize());
 </script>
 </body>
