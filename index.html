@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>霍兰德职业兴趣自测：寻找你的天命工作</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script>tailwind.config={theme:{extend:{fontFamily:{serif:['Noto Serif SC','Source Han Serif SC','serif']}}}}</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --surface: #0d1a2a;
+      --surface-raised: #12243a;
+      --surface-hover: #172c44;
+      --line: rgba(129, 164, 203, .2);
+      --line-strong: rgba(85, 215, 255, .42);
+      --accent: #55d7ff;
+      --accent-bright: #8ceaff;
+      --accent-soft: rgba(85, 215, 255, .12);
+      --accent-violet: #9f83ff;
+      --accent-pink: #ff7ba8;
+      --success: #62e3c2;
+      --warning: #ff8c9f;
+      --text: #e9f3ff;
+      --muted: #9aafc5;
+      --muted-dim: #728aa4;
+      --font-ui: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    .glow {
+      background: radial-gradient(ellipse at 50% 0%, rgba(85, 214, 232, .08), transparent 55%);
+    }
+
+    .screen {
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .screen.hidden-screen {
+      display: none;
+    }
+
+    .screen.entering {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .option-btn {
+      transition: background .2s, border-color .2s, transform .15s;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active {
+      transform: scale(.985);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(85, 214, 232, .18);
+    }
+
+    .accordion-panel {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .45s ease, opacity .3s ease;
+    }
+
+    .accordion-panel.open {
+      opacity: 1;
+    }
+
+    .accordion-chevron {
+      transition: transform .25s ease;
+    }
+
+    .accordion-toggle[aria-expanded="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .talent-detail {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .28s ease, opacity .2s ease;
+    }
+
+    .talent-detail.is-open {
+      max-height: 14rem;
+      border-top: 1px solid var(--line);
+      opacity: 1;
+    }
+
+    .talent-detail-copy {
+      margin: 0;
+      padding: 0 1rem;
+      color: #cbd5e1;
+      font-size: .875rem;
+      line-height: 1.75;
+      transition: padding .2s ease;
+    }
+
+    .talent-detail.is-open .talent-detail-copy {
+      padding: .85rem 1rem 1rem;
+    }
+
+    #radar {
+      width: 100%;
+      height: 340px;
+    }
+
+    @media (max-width: 640px) {
+      body > main {
+        min-height: 100vh;
+        min-height: 100svh;
+        align-items: stretch;
+        padding-top: max(1.5rem, env(safe-area-inset-top));
+        padding-right: max(1rem, env(safe-area-inset-right));
+        padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+        padding-left: max(1rem, env(safe-area-inset-left));
+      }
+
+      #welcome {
+        margin-top: auto;
+        margin-bottom: auto;
+      }
+
+      #quiz,
+      #loading,
+      #result {
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      #welcome > div:first-child {
+        margin-bottom: 1.25rem;
+        font-size: .68rem;
+        letter-spacing: .28em;
+      }
+
+      #welcome h1 {
+        font-size: clamp(2.15rem, 9vw, 2.75rem);
+        line-height: 1.28;
+        letter-spacing: .015em;
+      }
+
+      #welcome p:first-of-type {
+        margin-top: 1.1rem;
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      #welcome p:nth-of-type(2) {
+        margin-top: 1rem;
+        font-size: .9rem;
+        line-height: 1.9;
+      }
+
+      #startBtn,
+      #restartBtn,
+      #previousBtn {
+        min-height: 3rem;
+        font-size: 1rem;
+      }
+
+      #startBtn {
+        margin-top: 2rem;
+      }
+
+      #quiz > div:first-child {
+        margin-bottom: 2.5rem;
+      }
+
+      #questionIndex {
+        margin-bottom: 1rem;
+        font-size: .7rem;
+        letter-spacing: .2em;
+      }
+
+      #questionText {
+        font-size: 1.45rem;
+        line-height: 1.65;
+        letter-spacing: .01em;
+        overflow-wrap: anywhere;
+      }
+
+      #options {
+        margin-top: 1.5rem;
+        gap: .7rem;
+      }
+
+      .option-btn {
+        min-height: 3.75rem;
+        padding: 1rem;
+        font-size: .96rem;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+      }
+
+      #options > button > span {
+        flex: 0 0 auto;
+        vertical-align: middle;
+      }
+
+      #quiz > p {
+        margin-top: 1.5rem;
+        font-size: .78rem;
+      }
+
+      #result > header {
+        margin-bottom: 1.5rem;
+      }
+
+      #result > header h2 {
+        font-size: 1.75rem;
+        line-height: 1.4;
+      }
+
+      #result > header p {
+        font-size: .84rem;
+      }
+
+      #result > article:first-of-type {
+        margin-bottom: 1rem;
+        padding: 1.35rem 1rem;
+        border-radius: 1.25rem;
+      }
+
+      #titleText {
+        margin-top: .75rem;
+        font-size: clamp(1.875rem, 7vw, 2.5rem);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #titleLabel {
+        font-size: 1.1rem;
+      }
+
+      #dimensionChain {
+        font-size: .78rem;
+        letter-spacing: .08em;
+      }
+
+      #titleQuote {
+        margin-top: .65rem;
+        font-size: .9rem;
+        line-height: 1.8;
+      }
+
+      #result > article:nth-of-type(2) {
+        margin-bottom: 1.25rem;
+        padding: 1rem .65rem .5rem;
+        border-radius: 1.25rem;
+      }
+
+      #result > article:nth-of-type(2) h3 {
+        font-size: 1.1rem;
+      }
+
+      #result > article:nth-of-type(2) p {
+        font-size: .72rem;
+        line-height: 1.6;
+      }
+
+      #radar {
+        width: 100%;
+        height: 350px;
+      }
+
+      #result > section:nth-of-type(1) h3 {
+        font-size: 1.35rem;
+      }
+
+      .talent-detail-copy {
+        font-size: .84rem;
+        line-height: 1.7;
+      }
+
+      #result > section:nth-of-type(2) article {
+        padding: 1rem;
+        border-radius: 1rem;
+      }
+
+      #result > section:nth-of-type(2) p {
+        font-size: .9rem;
+        line-height: 1.9;
+      }
+
+      #restartBtn {
+        margin-top: 1.5rem;
+      }
+
+      #result > p:last-child {
+        font-size: .7rem;
+        line-height: 1.7;
+      }
+    }
+
+    body.glow {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 12% 8%, rgba(85, 215, 255, .12), transparent 34%),
+        radial-gradient(ellipse at 92% 16%, rgba(159, 131, 255, .10), transparent 32%),
+        radial-gradient(ellipse at 68% 100%, rgba(255, 123, 168, .07), transparent 34%),
+        linear-gradient(180deg, #07111f 0%, #091524 100%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(128, 168, 204, .042) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128, 168, 204, .042) 1px, transparent 1px);
+      background-size: 52px 52px;
+      content: "";
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .7) 58%, transparent 100%);
+    }
+
+    body > main {
+      position: relative;
+      z-index: 1;
+    }
+
+    #welcome h1,
+    #questionText,
+    #loading p,
+    #result h2,
+    #result h3,
+    #result h4 {
+      font-family: var(--font-ui);
+      letter-spacing: -.025em;
+    }
+
+    #welcome > div:first-child,
+    #questionIndex,
+    #quiz > div:first-child > div:first-child > span:first-child,
+    #result > header > div:first-child,
+    #result section[aria-labelledby] > div:first-child > div:first-child,
+    #talentCards .talent-card-trigger > div > span:first-child,
+    #careerFitList li > span:first-child,
+    #energyDrainList li > span:first-child {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      letter-spacing: .14em;
+    }
+
+    #welcome h1 {
+      color: var(--text);
+      line-height: 1.22;
+    }
+
+    #welcome h1 span {
+      color: var(--accent) !important;
+    }
+
+    #welcome p:first-of-type {
+      color: #c7d8de;
+    }
+
+    #welcome p:nth-of-type(2),
+    #quiz > p,
+    #result > header p,
+    #result p {
+      color: var(--muted);
+    }
+
+    #startBtn,
+    #restartBtn,
+    #previousBtn {
+      border-radius: 11px;
+      transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    #startBtn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #071216;
+      box-shadow: 0 0 24px rgba(85, 214, 232, .10);
+    }
+
+    #startBtn:hover {
+      border-color: var(--accent-bright);
+      background: var(--accent-bright);
+      box-shadow: 0 0 30px rgba(85, 214, 232, .18);
+    }
+
+    #restartBtn,
+    #previousBtn {
+      border-color: var(--line-strong);
+      background: rgba(16, 25, 34, .72);
+      color: var(--accent);
+    }
+
+    #restartBtn:hover,
+    #previousBtn:not(:disabled):hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+    }
+
+    #previousBtn:disabled {
+      border-color: var(--line);
+      color: var(--muted-dim);
+      opacity: .58;
+    }
+
+    #startBtn:focus-visible,
+    #restartBtn:focus-visible,
+    #previousBtn:focus-visible,
+    #dimensionReportToggle:focus-visible,
+    #talentCards button:focus-visible,
+    .option-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #quiz > div:first-child > div:last-child {
+      background: rgba(129, 183, 198, .12);
+    }
+
+    #progressBar {
+      background: linear-gradient(90deg, #55d7ff 0%, #7ba8ff 55%, #a68bff 100%);
+      box-shadow: 0 0 18px rgba(85, 215, 255, .3);
+    }
+
+    #progressText {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #questionIndex {
+      color: var(--muted-dim) !important;
+    }
+
+    #questionText {
+      color: var(--text);
+    }
+
+    .option-btn {
+      border-color: var(--line) !important;
+      border-radius: 12px;
+      background: rgba(16, 25, 34, .90) !important;
+      color: #d9e5e9 !important;
+      box-shadow: none;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--line-strong) !important;
+      background: var(--surface-raised) !important;
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+      color: var(--text) !important;
+      box-shadow: inset 0 0 0 1px rgba(85, 214, 232, .16);
+    }
+
+    .option-btn > span {
+      border-color: rgba(85, 214, 232, .34) !important;
+      color: var(--accent) !important;
+      font-family: var(--font-mono);
+    }
+
+    #loading > div {
+      border-color: var(--line);
+      border-top-color: var(--accent);
+    }
+
+    #loading p {
+      color: var(--accent);
+    }
+
+    #result > header > div:first-child {
+      color: var(--accent);
+    }
+
+    #result > header h2,
+    #result section[aria-labelledby] h3,
+    #result > article:nth-of-type(2) h3 {
+      color: var(--text);
+    }
+
+    #result > article:first-of-type {
+      border: 1px solid transparent;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(18, 36, 58, .96), rgba(13, 26, 42, .98) 62%, rgba(36, 27, 64, .94)) padding-box,
+        linear-gradient(118deg, rgba(85, 215, 255, .78), rgba(159, 131, 255, .62) 58%, rgba(255, 123, 168, .42)) border-box;
+      box-shadow: 0 22px 58px rgba(0, 0, 0, .32), 0 0 36px rgba(85, 215, 255, .10);
+    }
+
+    #result > article:first-of-type > div:first-child {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      letter-spacing: .14em;
+    }
+
+    #titleText {
+      color: var(--accent-bright) !important;
+      background: linear-gradient(96deg, #8ceaff 0%, #55d7ff 38%, #b69aff 74%, #ff91ba 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .06em;
+      text-shadow: 0 0 32px rgba(85, 215, 255, .13);
+    }
+
+    #dimensionChain {
+      color: #b1c4cb;
+      font-family: var(--font-mono);
+      letter-spacing: .08em;
+    }
+
+    #titleLabel {
+      color: var(--text) !important;
+    }
+
+    #titleQuote {
+      color: #afc1c8 !important;
+      font-style: normal;
+    }
+
+    #result > article:nth-of-type(2),
+    #result > section:nth-of-type(3) {
+      border-color: rgba(124, 157, 202, .22);
+      background: linear-gradient(145deg, rgba(85, 215, 255, .045), rgba(159, 131, 255, .035) 62%), rgba(13, 26, 42, .94);
+      box-shadow: none;
+    }
+
+    #result > article:nth-of-type(2) p {
+      color: var(--muted-dim);
+    }
+
+    #talentCards .talent-card {
+      position: relative;
+      border: 1px solid color-mix(in srgb, var(--dimension-color) 38%, rgba(129, 164, 203, .18));
+      border-radius: 15px;
+      background: linear-gradient(148deg, color-mix(in srgb, var(--dimension-color) 13%, #0d1a2a), #0d1a2a 74%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 10px 28px rgba(0, 0, 0, .12);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    #talentCards .talent-card::before {
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 0;
+      width: 2px;
+      background: var(--dimension-color);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--dimension-color) 65%, transparent);
+      content: "";
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    #talentCards .talent-card:hover {
+      border-color: color-mix(in srgb, var(--dimension-color) 62%, rgba(255, 255, 255, .2));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 14px 34px rgba(0, 0, 0, .22), 0 0 24px color-mix(in srgb, var(--dimension-color) 10%, transparent);
+      transform: translateY(-2px);
+    }
+
+    #talentCards .talent-card-trigger {
+      border-radius: inherit;
+      color: var(--text);
+    }
+
+    #talentCards .talent-card-trigger:hover {
+      background: color-mix(in srgb, var(--dimension-color) 8%, var(--surface-hover));
+    }
+
+    #talentCards .talent-card-trigger > div > span:first-child,
+    #talentCards .talent-card-trigger span[aria-hidden="true"],
+    #talentCards .talent-card-trigger h4 {
+      color: var(--dimension-color);
+    }
+
+    #talentCards .talent-card-trigger span.rounded-full {
+      border: 1px solid color-mix(in srgb, var(--dimension-color) 32%, transparent);
+      background: color-mix(in srgb, var(--dimension-color) 11%, #0d1a2a);
+      color: var(--dimension-color);
+    }
+
+    #talentCards .talent-card-trigger p {
+      color: var(--muted);
+    }
+
+    #talentCards .talent-detail.is-open {
+      border-top-color: color-mix(in srgb, var(--dimension-color) 32%, transparent);
+    }
+
+    #talentCards .talent-detail-copy {
+      color: #b9cbd1;
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] article,
+    #result section[aria-labelledby="careerGuideHeading"] article h4,
+    #result section[aria-labelledby="careerGuideHeading"] article p,
+    #careerFitList,
+    #energyDrainList {
+      color: #c6d5e5;
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-fit-card {
+      border-color: rgba(98, 227, 194, .34);
+      background: linear-gradient(145deg, rgba(98, 227, 194, .13), rgba(13, 26, 42, .96) 64%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 12px 30px rgba(0, 0, 0, .15);
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-risk-card {
+      border-color: rgba(255, 140, 159, .34);
+      background: linear-gradient(145deg, rgba(255, 140, 159, .12), rgba(13, 26, 42, .96) 64%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 12px 30px rgba(0, 0, 0, .15);
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-fit-card h4,
+    #result section[aria-labelledby="careerGuideHeading"] .career-fit-card .career-list-marker {
+      color: var(--success);
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-risk-card h4,
+    #result section[aria-labelledby="careerGuideHeading"] .career-risk-card .career-list-marker {
+      color: var(--warning);
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-fit-card p {
+      border-color: rgba(98, 227, 194, .22);
+    }
+
+    #result section[aria-labelledby="careerGuideHeading"] .career-risk-card p {
+      border-color: rgba(255, 140, 159, .22);
+    }
+
+    #dimensionReportToggle {
+      border-radius: 14px;
+      color: var(--text);
+    }
+
+    #dimensionReportToggle:hover {
+      background: var(--surface-hover);
+    }
+
+    #dimensionReportToggle .accordion-chevron {
+      color: var(--accent);
+    }
+
+    #dimensionReportPanel,
+    #dimensionReportList article {
+      border-color: var(--line);
+    }
+
+    #dimensionReportList h4 {
+      color: var(--text);
+    }
+
+    #dimensionReportList .rounded-full {
+      border: 1px solid rgba(85, 214, 232, .20);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    #dimensionReportList .tabular-nums {
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    #dimensionReportList .dimension-report-row {
+      border-left: 2px solid color-mix(in srgb, var(--dimension-color) 72%, transparent);
+      padding-left: .8rem;
+    }
+
+    #dimensionReportList .dimension-name,
+    #dimensionReportList .dimension-score {
+      color: var(--dimension-color);
+    }
+
+    #dimensionReportList .dimension-rank-tag {
+      border-color: color-mix(in srgb, var(--dimension-color) 34%, transparent);
+      background: color-mix(in srgb, var(--dimension-color) 11%, #0d1a2a);
+      color: var(--dimension-color);
+    }
+
+    #result > p:last-child {
+      color: var(--muted-dim);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen glow">
+  <main class="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center px-4 py-10 sm:px-5">
+    <section id="welcome" class="screen w-full max-w-2xl text-center">
+      <div class="mb-8 text-xs tracking-[.4em] text-amber-400">FIND YOUR CAREER PATH</div>
+      <h1 class="font-serif text-3xl font-medium leading-tight text-slate-100 sm:text-5xl md:text-6xl">霍兰德职业兴趣自测<span class="text-amber-400">：</span><br class="sm:hidden">寻找你的天命工作</h1>
+      <p class="mt-6 text-lg text-slate-300">二十四个日常选择，探索你的职业倾向</p>
+      <p class="mx-auto mt-5 max-w-xl leading-8 text-slate-400">这不是一场标准答案的考试。跟随直觉，选择最贴近你的行动方式，看看你更喜欢动手实践、探索问题、创造表达、帮助他人、推动目标，还是整理规则，找到适合自己的天赋赛道。</p>
+      <button id="startBtn" class="mt-10 rounded-full border border-amber-400/70 bg-amber-400 px-9 py-3.5 font-medium text-slate-950 transition hover:bg-amber-300">开始探索 <span aria-hidden="true">→</span></button>
+    </section>
+    <section id="quiz" class="screen hidden-screen w-full max-w-2xl" aria-live="polite">
+      <div class="mb-12">
+        <div class="mb-3 flex items-center justify-between text-sm"><span class="tracking-widest text-amber-400">职业倾向探索</span><span id="progressText" class="text-slate-400">1 / 24</span></div>
+        <div class="h-1.5 overflow-hidden rounded-full bg-slate-700"><div id="progressBar" class="h-full rounded-full bg-amber-400 transition-all duration-500" style="width:4.17%"></div></div>
+      </div>
+      <div class="mb-8 text-xs tracking-[.25em] text-slate-500" id="questionIndex">QUESTION 01</div>
+      <h2 id="questionText" class="font-serif text-2xl leading-relaxed text-slate-100 sm:text-3xl"></h2>
+      <div id="options" class="mt-9 grid gap-3"></div>
+      <button id="previousBtn" class="mx-auto mt-6 block rounded-full border border-slate-600 px-6 py-2.5 text-sm text-slate-300 transition hover:border-amber-400/70 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-slate-600 disabled:hover:text-slate-300" type="button" disabled>← 上一题</button>
+      <p class="mt-8 text-center text-xs text-slate-500">选择最接近你真实想法的一项</p>
+    </section>
+    <section id="loading" class="screen hidden-screen w-full max-w-2xl text-center">
+      <div class="mx-auto mb-7 h-10 w-10 animate-spin rounded-full border-2 border-slate-700 border-t-amber-400"></div>
+      <p class="font-serif text-xl tracking-wide text-amber-300">正在整理你的职业倾向...</p>
+    </section>
+    <section id="result" class="screen hidden-screen w-full max-w-4xl">
+      <header class="mb-8 text-center"><div class="text-xs tracking-[.35em] text-amber-400">YOUR CAREER INTERESTS</div><h2 class="mt-3 font-serif text-2xl text-slate-100 sm:text-3xl md:text-4xl">你的职业倾向图谱</h2><p class="mt-2 text-sm text-slate-400">二十四次选择，拼出你的天赋赛道</p></header>
+      <article class="relative mb-6 overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-400/10 via-slate-800/80 to-slate-900 p-6 text-center shadow-xl sm:p-9 md:p-12"><div class="text-xs tracking-[.3em] text-amber-400">职业基因 · YOUR CAREER DNA</div><h3 id="titleText" class="mt-4 font-serif text-5xl font-semibold leading-tight tracking-wide text-amber-300 sm:text-6xl md:text-7xl"></h3><p id="dimensionChain" class="mt-3 text-sm tracking-widest text-slate-300 sm:text-base"></p><p id="titleLabel" class="mt-5 text-xl font-semibold text-amber-200 sm:text-2xl"></p><p id="titleQuote" class="mx-auto mt-4 max-w-2xl text-sm italic leading-7 text-slate-300 sm:text-base sm:leading-8"></p></article>
+      <article class="mb-6 rounded-2xl border border-slate-700/70 bg-slate-800/40 p-4 sm:p-6"><div class="mb-1 text-center"><h3 class="font-serif text-xl text-slate-100">你的职业兴趣雷达图</h3><p class="mt-1 text-xs text-slate-500">得分越高，代表本次回答中该职业倾向出现得越频繁</p></div><div id="radar" role="img" aria-label="霍兰德六维职业兴趣雷达图"></div></article>
+      <section class="mb-7" aria-labelledby="talentHeading"><div class="mb-4"><div class="text-xs tracking-[.25em] text-amber-400">YOUR TALENTS</div><h3 id="talentHeading" class="mt-2 font-serif text-2xl text-slate-100">天赋拆解</h3></div><div id="talentCards" class="grid gap-3 sm:grid-cols-3"></div></section>
+      <section class="mb-7" aria-labelledby="careerGuideHeading"><div class="mb-4"><div class="text-xs tracking-[.25em] text-amber-400">CAREER FIELD GUIDE</div><h3 id="careerGuideHeading" class="mt-2 font-serif text-2xl text-slate-100">职场生存指南</h3></div><div class="grid gap-4 md:grid-cols-2"><article class="career-fit-card rounded-2xl border border-emerald-400/20 bg-emerald-400/[.05] p-5 sm:p-6"><h4 class="mb-4 flex items-center gap-2 text-lg font-semibold text-emerald-300"><span aria-hidden="true">✓</span>【高能适配区】</h4><ul id="careerFitList" class="space-y-2 text-sm leading-6 text-slate-200"></ul><p id="careerEnvironment" class="mt-4 border-t border-emerald-400/15 pt-3 text-xs leading-6 text-slate-400"></p></article><article class="career-risk-card rounded-2xl border border-amber-400/20 bg-amber-400/[.04] p-5 sm:p-6"><h4 class="mb-4 flex items-center gap-2 text-lg font-semibold text-amber-200"><span aria-hidden="true">⚠</span>【能量消耗区】</h4><ul id="energyDrainList" class="space-y-2 text-sm leading-6 text-slate-200"></ul></article></div></section>
+      <section class="mb-6 overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-800/40">
+        <button id="dimensionReportToggle" class="accordion-toggle flex min-h-14 w-full items-center justify-between gap-4 px-4 py-4 text-left text-slate-100 transition hover:bg-slate-800/80 sm:px-5" type="button" aria-expanded="false" aria-controls="dimensionReportPanel">
+          <span class="font-medium">查看完整职业倾向解析</span>
+          <span class="accordion-chevron text-amber-400" aria-hidden="true">⌄</span>
+        </button>
+        <div id="dimensionReportPanel" class="accordion-panel" aria-hidden="true" inert>
+          <div id="dimensionReportList" class="border-t border-slate-700/70 px-4 sm:px-5"></div>
+        </div>
+      </section>
+      <button id="restartBtn" class="mx-auto mt-8 block rounded-full border border-amber-400/70 px-8 py-3 text-amber-300 transition hover:bg-amber-400 hover:text-slate-950">重新测试</button>
+      <p class="mt-5 text-center text-xs text-slate-600">结果用于探索职业兴趣与天赋赛道，不构成能力或职业发展的固定定义。</p>
+    </section>
+  </main>
+<script>const SCORE_PER_ANSWER = 1;
+const choice = (dimension, text) => ({text,score:{[dimension]:SCORE_PER_ANSWER}});
+const questions = [
+  {primary:'R',q:"新买的折叠桌一侧不稳，你最想先做什么？",options:[choice('R',"翻过桌子，拧紧接头并调整桌脚"),choice('I',"观察受力位置，逐个测试哪里松动"),choice('A',"顺便设计一套更合适的桌面和配色"),choice('S',"问问室友怎么用，一起腾出维修空间")]},
+  {primary:'R',q:"社团展映前投影设备突然没有信号，你会？",options:[choice('A',"调整画面布局，把临时方案也做得好看"),choice('S',"先安顿观众，说明情况并提供替代安排"),choice('E',"马上分配任务，协调备用设备和技术人员"),choice('R',"检查电源、接口和输入源，现场逐项排查")]},
+  {primary:'R',q:"朋友请你帮忙组装新书架，你最愿意负责？",options:[choice('E',"安排分工和时间，确保书架尽快装好"),choice('C',"清点零件、整理工具并按说明书排步骤"),choice('R',"动手安装、固定结构并检查稳固程度"),choice('S',"陪朋友整理物品，按他的使用习惯摆放")]},
+  {primary:'R',q:"耳机突然只有一边有声音，你通常会？",options:[choice('I',"比较设备、连接方式和设置，定位故障来源"),choice('R',"检查插头和接口，清洁或更换连接线"),choice('E',"联系商家说明问题，争取维修或换货"),choice('C',"查找订单和保修信息，按流程提交申请")]},
+  {primary:'I',q:"常用的通勤应用最近明显变慢，你会先？",options:[choice('I',"对比不同网络和时段，找出速度变化规律"),choice('A',"想象一个更直观顺手的应用界面"),choice('S',"问问同事是否也遇到问题，收集他们的体验"),choice('E',"把问题和初步建议整理好，推动团队处理")]},
+  {primary:'I',q:"实习项目的效率这周突然下降，你会？",options:[choice('S',"和组员聊聊近况，了解大家卡在哪里"),choice('E',"提出短期目标，协调资源带团队重新启动"),choice('C',"整理任务记录与时间表，检查流程遗漏"),choice('I',"比较前后数据，验证效率下降的可能原因")]},
+  {primary:'I',q:"你发现一组订单数据里出现反常变化，接下来会？",options:[choice('C',"先检查格式、缺失值和重复记录"),choice('R',"抽查原始订单，核对数据是否准确"),choice('I',"提出假设并分析数据，寻找变化原因"),choice('E',"把发现转成业务行动建议，推动团队决策")]},
+  {primary:'I',q:"一个软件功能反复出现同类错误，你会怎么查？",options:[choice('A',"制作清楚的错误示意图，帮助大家理解问题"),choice('I',"对照日志和使用条件，分析错误出现的规律"),choice('C',"建立故障记录与检查清单，方便追踪复现"),choice('R',"亲自重复操作，逐步定位出错环节")]},
+  {primary:'A',q:"社团请你为一场校园活动做宣传内容，你会？",options:[choice('A',"构思一个有鲜明风格和记忆点的视觉主题"),choice('S',"先了解同学关心什么，让内容更贴近受众"),choice('E',"设计传播话题，号召大家参与并转发"),choice('C',"整理素材与发布时间，确保内容按计划发布")]},
+  {primary:'A',q:"共享工作室有一面空白墙，团队想把它改造一下，你会？",options:[choice('E',"争取预算并组织大家一起完成改造"),choice('C',"测量空间、列出材料清单和施工步骤"),choice('R',"动手安装置物架、灯具或展示组件"),choice('A',"设计整体视觉概念，让空间呈现独特气质")]},
+  {primary:'A',q:"你要给社团做一支短视频，最想做哪部分？",options:[choice('R',"架设设备、拍摄素材并剪出成片"),choice('I',"查看受众数据，研究什么内容更吸引人"),choice('A',"创作故事脚本、画面风格和配乐氛围"),choice('C',"整理素材文件并安排审核和发布节点")]},
+  {primary:'A',q:"朋友生日快到了，你想准备一份特别的惊喜，会？",options:[choice('S',"先了解朋友最近的心情和真正需要"),choice('A',"设计一份有个人风格的创意礼物或体验"),choice('R',"亲手制作或改造一件能实际使用的礼物"),choice('I',"研究朋友提过的兴趣，找出最合适的选择")]},
+  {primary:'S',q:"新来的实习生在第一周显得有些紧张，你会？",options:[choice('S',"主动聊聊近况，听听他最需要什么帮助"),choice('E',"邀请团队一起支持他，安排清楚的融入计划"),choice('C',"准备入职清单，让账号、资料和流程都清楚"),choice('R',"帮他设置设备并带他熟悉工作空间")]},
+  {primary:'S',q:"社区准备办一次食物捐赠活动，你愿意做什么？",options:[choice('C',"给物资分类登记，核对数量和领取记录"),choice('R',"搬运物资、布置桌台并准备分发用品"),choice('I',"估算需求人数，分析物资怎样分配更合适"),choice('S',"联系居民和志愿者，照顾现场参与者需要")]},
+  {primary:'S',q:"室友最近觉得课程压力很大，你会？",options:[choice('I',"一起找出最难的部分，讨论可能的解决办法"),choice('A',"制作有趣的图表或记忆卡片帮助复习"),choice('S',"认真倾听并陪伴他，给出情绪上的支持"),choice('R',"和他一起做练习，把任务拆开逐项完成")]},
+  {primary:'S',q:"新同事入职后还不太融入团队，你会？",options:[choice('E',"发起搭档计划，邀请大家一起建立联系"),choice('S',"主动带他认识伙伴，听听他适应得如何"),choice('I',"了解他偏好的协作方式，再想合适的支持"),choice('A',"设计轻松有趣的破冰活动或欢迎卡片")]},
+  {primary:'E',q:"黑客松团队讨论很久却迟迟没有进展，你会？",options:[choice('E',"确定优先目标，分配任务并带大家开始行动"),choice('C',"列出待办事项和截止时间，建立清晰计划"),choice('R',"先动手做一个原型，让团队看到实际进展"),choice('I',"评估技术和时间限制，验证方案是否可行")]},
+  {primary:'E',q:"你要为校园活动争取一笔赞助，准备怎么做？",options:[choice('R',"准备产品或活动演示，让赞助方现场体验"),choice('I',"研究赞助方目标，估算合作能带来的效果"),choice('A',"设计有感染力的提案视觉和活动创意"),choice('E',"主动进行提案沟通，争取对方支持")]},
+  {primary:'E',q:"朋友经营的小店人气不错，但顾客下单不多，你会？",options:[choice('A',"更新品牌视觉和商品呈现方式"),choice('S',"询问顾客体验，了解他们犹豫的原因"),choice('E',"设定销售目标并尝试新的推广与转化方案"),choice('I',"分析访问和购买数据，找出流失环节")]},
+  {primary:'E',q:"团队最近经常错过交付时间，你会？",options:[choice('C',"建立任务追踪表，明确每项工作的负责人"),choice('E',"重新协商资源与优先级，推动团队达成承诺"),choice('A',"换一种更有参与感的展示方式，激发动力"),choice('S',"了解成员负荷，提供支持并协调相互配合")]},
+  {primary:'C',q:"共享云盘里文件混乱，大家经常找不到资料，你会？",options:[choice('C',"制定统一命名和归档规则，清理重复文件"),choice('R',"动手逐个整理文件夹并备份重要资料"),choice('I',"分析搜索失败的原因，调整目录结构"),choice('A',"设计清晰直观的视觉导航页")]},
+  {primary:'C',q:"同事提交的报销单常常缺少附件，你会？",options:[choice('I',"检查退回记录，找出最常遗漏的材料"),choice('A',"重新设计一页式说明，让要求更容易看懂"),choice('S',"耐心联系同事，解释缺少材料并协助补交"),choice('C',"按清单逐项核对票据和附件，确保资料完整")]},
+  {primary:'C',q:"团队共享日历常出现会议冲突，你会？",options:[choice('S',"先询问大家的时间限制和实际需要"),choice('E',"协调优先级并推动团队确定最终安排"),choice('C',"建立预约规则，维护统一准确的日历"),choice('A',"设计颜色清晰的日程视图，方便快速查看")]},
+  {primary:'C',q:"办公室常用物资总是临时缺货，你会？",options:[choice('R',"亲自清点库存并整理储物区域"),choice('C',"记录领用数量，设定补货阈值和检查周期"),choice('S',"收集各团队需求，避免遗漏特殊用品"),choice('E',"联系供应商谈交期和价格，争取稳定供货")]}
+];
+const dimensions = ['R','I','A','S','E','C'];
+const dimensionNames = {R:'R-实用型',I:'I-研究型',A:'A-艺术型',S:'S-社会型',E:'E-企业型',C:'C-常规型'};
+const dimensionColors = Object.freeze({R:'#ffb36b',I:'#68b8ff',A:'#b69aff',S:'#62e3c2',E:'#ff7ba8',C:'#b4db79'});
+const dimensionDesc = {
+  R:'你偏好动手操作、使用工具和解决具体问题，适合在真实任务中边做边学，将想法落实为可见成果。',
+  I:'你喜欢观察、分析、提问和验证，面对复杂问题时愿意深入研究，适合需要逻辑推理与持续学习的工作。',
+  A:'你重视创意、审美与自我表达，喜欢尝试新形式，适合空间自由、鼓励原创和表达个性的环境。',
+  S:'你乐于沟通、支持与培养他人，善于建立关系并理解需求，适合以服务、协作和成长为核心的工作。',
+  E:'你享受发起行动、影响他人和推动目标，愿意承担决策责任，适合需要开拓、谈判和组织资源的岗位。',
+  C:'你擅长整理信息、遵循流程和关注细节，重视准确、稳定与可预期，适合结构清晰、讲求规范的工作。'
+};
+let userScores = Object.fromEntries(dimensions.map(name => [name, 0]));
+let questionIndex = 0;
+let userAnswers = Array(questions.length).fill(null);
+let chart = null;
+let chartResizeObserver = null;
+const screens = [...document.querySelectorAll('.screen')];
+function showScreen(id){screens.forEach(el=>{el.classList.add('hidden-screen');el.classList.remove('entering')});const target=document.getElementById(id);target.classList.remove('hidden-screen');target.classList.add('entering');requestAnimationFrame(()=>target.classList.remove('entering'));window.scrollTo({top:0,behavior:'smooth'})}
+function adjustScore(option,multiplier){Object.entries(option.score).forEach(([dimension,points])=>{if(Object.hasOwn(userScores,dimension))userScores[dimension]=Number((userScores[dimension]+points*multiplier).toFixed(1))})}
+function renderQuestion(){const item=questions[questionIndex];document.getElementById('progressText').textContent=`${questionIndex+1} / ${questions.length}`;document.getElementById('progressBar').style.width=`${((questionIndex+1)/questions.length)*100}%`;document.getElementById('questionIndex').textContent=`QUESTION ${String(questionIndex+1).padStart(2,'0')}`;document.getElementById('questionText').textContent=item.q;const container=document.getElementById('options');container.dataset.answerLocked='false';container.replaceChildren();const previousButton=document.getElementById('previousBtn');previousButton.disabled=questionIndex===0;item.options.forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.className='option-btn w-full rounded-xl border border-slate-700 bg-slate-800/60 px-5 py-4 text-left leading-7 text-slate-200 hover:border-amber-400/70 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400/60';const marker=document.createElement('span');marker.className='mr-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-600 text-xs text-amber-400';marker.textContent=String.fromCharCode(65+index);button.append(marker,document.createTextNode(option.text));if(userAnswers[questionIndex]===index)button.classList.add('selected');button.addEventListener('click',()=>{if(container.dataset.answerLocked==='true')return;container.dataset.answerLocked='true';container.querySelectorAll('button').forEach(choice=>choice.disabled=true);previousButton.disabled=true;button.classList.add('selected');window.setTimeout(()=>{container.dataset.answerLocked='false';chooseOption(option,index)},300)});container.append(button)})}
+function chooseOption(option,optionIndex){adjustScore(option,1);userAnswers[questionIndex]=optionIndex;questionIndex++;if(questionIndex<questions.length){renderQuestion()}else{document.getElementById('previousBtn').disabled=true;showScreen('loading');window.setTimeout(showResults,850)}}
+function goToPreviousQuestion(){if(questionIndex===0)return;const targetIndex=questionIndex-1;const previousAnswerIndex=userAnswers[targetIndex];if(previousAnswerIndex!==null&&previousAnswerIndex!==undefined){adjustScore(questions[targetIndex].options[previousAnswerIndex],-1)}questionIndex=targetIndex;renderQuestion()}
+const resultMap = {
+  RI:{title:'实境解题师',desc:'你喜欢亲手处理真实问题，也愿意弄清设备与系统背后的原理。适合职业：工程技术员、产品测试工程师、现场应用工程师。',quote:'先让问题现形，再让答案落地。'},
+  RA:{title:'创意造物家',desc:'你把动手能力与审美想象结合，喜欢创造能被看见、触摸和使用的作品。适合职业：工业设计师、道具设计师、创客教育导师。',quote:'灵感不只闪现，也可以亲手做出来。'},
+  RS:{title:'体验服务师',desc:'你擅长用实际行动照顾人的需要，让体验更顺畅、更温暖。适合职业：康复技术助理、户外活动教练、客户体验专员。',quote:'可靠的双手，也能传递温度。'},
+  RE:{title:'现场开拓者',desc:'你乐于快速行动、解决现场难题，并带着团队把事情推进。适合职业：活动执行经理、工程项目协调员、业务拓展代表。',quote:'把机会握在手里，把事情带到终点。'},
+  RC:{title:'精密执行官',desc:'你能把实操能力与规范意识结合，稳稳做好每个环节。适合职业：实验室技术员、设备维护专员、质量检验员。',quote:'细节经得起检查，成果自然站得住。'},
+  IR:{title:'系统诊断师',desc:'你善于追问原因，也愿意通过实际测试验证判断。适合职业：故障分析工程师、医疗设备工程师、质量分析师。',quote:'每个现象背后，都有一条可追寻的线索。'},
+  IA:{title:'灵感架构师',desc:'你既有严谨的研究精神（I），又具备天马行空的创造力（A）。适合职业：产品经理、数据可视化专家、独立开发者。',quote:'用理性的代码，写浪漫的诗。'},
+  IS:{title:'洞察助人者',desc:'你用研究和证据理解人的需求，愿意把洞察转化为支持。适合职业：用户研究员、心理测量助理、公共卫生研究员。',quote:'看见问题的结构，也看见问题里的人。'},
+  IE:{title:'策略研究家',desc:'你以分析判断方向，再将知识变成可执行的决策。适合职业：商业分析师、战略顾问、投资研究助理。',quote:'让判断有证据，让行动有方向。'},
+  IC:{title:'数据秩序师',desc:'你享受发现规律，也擅长准确维护信息和流程。适合职业：数据分析师、信息管理专员、合规分析师。',quote:'从纷繁数据中，整理出清晰秩序。'},
+  AR:{title:'灵感造物家',desc:'你通过创意构思和亲手实践，把独特想法变成真实体验。适合职业：服装设计师、舞台美术师、手作品牌主理人。',quote:'让想象有形，让作品有温度。'},
+  AI:{title:'概念探索者',desc:'你在开放表达与深度思考之间切换，善于探索新问题并提出新观点。适合职业：创意策略师、科学传播编辑、游戏叙事设计师。',quote:'好奇心打开边界，想象力重新命名世界。'},
+  AS:{title:'共情表达者',desc:'你能把情绪与故事转化成打动人的表达，也关心作品如何连接他人。适合职业：内容创作者、艺术教育工作者、纪录片导演。',quote:'把感受说出来，让彼此更靠近。'},
+  AE:{title:'创意领航员',desc:'你富有表现力，也敢于推广新想法、凝聚资源。适合职业：品牌策划、创意总监、文化项目制作人。',quote:'大胆想象，也勇敢让创意发生。'},
+  AC:{title:'审美编辑师',desc:'你追求表达的独特，也能耐心打磨格式、细节与交付品质。适合职业：视觉编辑、出版设计师、数字内容运营。',quote:'自由生长的灵感，也值得细致编排。'},
+  SR:{title:'贴心行动派',desc:'你愿意直接投入行动，为他人提供看得见的帮助。适合职业：康复治疗师、护理人员、社区服务专员。',quote:'关怀不止于理解，也在每一次伸手之间。'},
+  SI:{title:'人本观察家',desc:'你关注人的经历和成长，也愿意系统了解背后的原因。适合职业：教育研究员、社会工作研究员、用户体验研究员。',quote:'理解一个人，是认真观察的开始。'},
+  SA:{title:'故事疗愈师',desc:'你通过创造性表达支持他人，让沟通更有温度和力量。适合职业：艺术教育导师、戏剧教育工作者、公益传播策划。',quote:'用故事搭一座桥，让心意抵达。'},
+  SE:{title:'成长引导师',desc:'你善于建立信任、鼓舞伙伴，也愿意组织行动达成共同目标。适合职业：培训师、招聘顾问、团队发展教练。',quote:'让人找到力量，也让团队一起向前。'},
+  SC:{title:'温柔协调员',desc:'你乐于帮助他人，也会细心跟进服务流程与资料。适合职业：医疗行政专员、学生事务顾问、客户成功专员。',quote:'把流程安排妥当，让每份关心都有回应。'},
+  ER:{title:'开拓执行家',desc:'你敢于争取机会，也能亲自推进业务和现场任务。适合职业：创业者、渠道拓展经理、活动运营负责人。',quote:'发现可能，然后带着行动把它变成现实。'},
+  EI:{title:'商业谋略家',desc:'你兼具目标感和分析力，善于用信息寻找增长路径。适合职业：商业策略经理、市场分析师、产品增长经理。',quote:'用洞察找到机会，用决断打开局面。'},
+  EA:{title:'品牌造浪者',desc:'你善于包装想法、讲述愿景，并让创意触达更多人。适合职业：品牌经理、广告策划、娱乐项目制作人。',quote:'让好点子被看见，让愿景拥有回声。'},
+  ES:{title:'关系拓展家',desc:'你擅长沟通、谈判与建立合作，让人和资源连接起来。适合职业：商务拓展经理、客户顾问、人才招聘顾问。',quote:'连接彼此的信任，打开共同的机会。'},
+  EC:{title:'运营掌舵人',desc:'你能设定目标，也愿意把资源、数据和流程安排清楚。适合职业：运营经理、项目经理、销售运营专员。',quote:'把目标拆成步骤，让每一步都有进展。'},
+  CR:{title:'流程实务家',desc:'你重视秩序，也不畏惧具体的执行和操作任务。适合职业：物流专员、生产计划员、现场质量管理员。',quote:'有章可循，件件落实。'},
+  CI:{title:'信息架构师',desc:'你善于准确整理信息，并通过分析让资料产生价值。适合职业：商业数据专员、档案信息管理师、财务分析助理。',quote:'整理不是终点，让信息变得有用才是。'},
+  CA:{title:'视觉编排师',desc:'你能在结构清晰的工作中加入审美与创意，打磨呈现细节。适合职业：出版排版设计师、信息设计师、品牌内容编辑。',quote:'让清晰与美感，在每个细节相遇。'},
+  CS:{title:'服务运营官',desc:'你擅长有条理地回应需求，让服务可靠、连续且令人安心。适合职业：客户运营专员、医疗服务协调员、行政服务主管。',quote:'把每次回应做好，信任就会慢慢累积。'},
+  CE:{title:'组织推动者',desc:'你善于搭建流程、协调团队并确保目标按计划完成。适合职业：项目运营经理、人力资源运营、企业行政主管。',quote:'让各就其位的努力，汇成共同成果。'},
+  RIA:{title:'创造型工程师',desc:'你结合研究、实作与创意，擅长从探索到原型的完整过程。适合职业：机器人研发工程师、交互装置设计师、创新实验室研究员。',quote:'既追问为何，也亲手创造新的答案。'},
+  RIS:{title:'应用研究顾问',desc:'你用扎实分析解决现实问题，并关注方案对人的帮助。适合职业：医疗技术顾问、职业安全研究员、教育评估顾问。',quote:'让可靠的知识，成为真实的帮助。'},
+  RIE:{title:'技术创业先锋',desc:'你善于钻研技术、验证可行性，并推动成果走向市场。适合职业：科技创业者、解决方案架构师、技术产品负责人。',quote:'把技术潜力，带到真实世界。'},
+  RIC:{title:'工程质量专家',desc:'你兼具技术理解、问题分析和严谨的标准意识。适合职业：质量工程师、制造工艺工程师、设备可靠性工程师。',quote:'让每个环节可靠，让成果经得起时间。'},
+  RAS:{title:'沉浸体验设计师',desc:'你亲手创造具有感染力的体验，并关注参与者的感受。适合职业：展览设计师、沉浸式剧场制作人、康复活动设计师。',quote:'设计一段体验，也设计一次相遇。'},
+  RAE:{title:'创新产品领队',desc:'你既能把创意做成原型，也有动力争取资源并推动落地。适合职业：硬件产品经理、创新项目负责人、设计创业者。',quote:'先做出可能，再带着它走向更远。'},
+  RAC:{title:'匠心工艺师',desc:'你享受创造，也尊重工艺、规范与细节质量。适合职业：珠宝工艺师、模型制作师、产品打样工程师。',quote:'一份匠心，让创意拥有扎实的形状。'},
+  ISE:{title:'人才发展策略师',desc:'你研究人的成长规律，并善于推动组织投入有效培养。适合职业：组织发展顾问、人才评估顾问、学习发展经理。',quote:'理解成长规律，设计更好的可能。'},
+  ISC:{title:'研究项目管理员',desc:'你兼顾研究好奇心、团队支持和细致的流程管理。适合职业：临床研究协调员、科研项目专员、学术机构管理员。',quote:'让好奇心有依托，让研究稳步向前。'},
+  IAE:{title:'创新策略顾问',desc:'你能研究趋势、提出新概念，并说服团队和客户共同尝试。适合职业：创新顾问、用户洞察策略师、未来趋势研究员。',quote:'看见还未发生的可能，并邀人一同验证。'},
+  IAC:{title:'知识体验设计师',desc:'你把复杂知识研究清楚，再用有创意的方式整理呈现。适合职业：科学可视化设计师、学习体验设计师、知识产品编辑。',quote:'让复杂知识清晰，也让理解变得有趣。'},
+  SEC:{title:'组织服务设计师',desc:'你关注人的需要，善于组织资源并建立可靠的服务体系。适合职业：公共服务项目经理、员工体验经理、教育项目运营。',quote:'把人的需要放在中心，把协作变成系统。'},
+  SAE:{title:'文化项目策展人',desc:'你以创意连接人群，并能组织资源让文化项目真正落地。适合职业：文化策展人、艺术节制作人、公益传播负责人。',quote:'让创意聚拢人心，让共同热爱成为行动。'},
+  SAC:{title:'内容体验编辑',desc:'你擅长理解受众、创造内容，并细心维护表达与发布流程。适合职业：内容编辑、课程策划、社群内容运营。',quote:'让表达有温度，也让每次抵达恰到好处。'},
+  EAC:{title:'品牌运营总监',desc:'你能提出鲜明的创意方向，也善于组织团队与流程稳定交付。适合职业：品牌运营总监、市场项目经理、创意制作负责人。',quote:'让创意有声量，也让好作品准时登场。'},
+  ESC:{title:'商业运营统筹',desc:'你善于经营关系、组织资源并通过规范流程完成目标。适合职业：客户运营经理、商务运营主管、渠道管理经理。',quote:'让合作有温度，让执行有章法。'},
+  ECI:{title:'商业决策分析师',desc:'你把组织目标、流程信息与数据洞察结合起来支持决策。适合职业：经营分析师、财务规划分析师、销售策略经理。',quote:'让数据服务方向，让秩序支持增长。'},
+  EAS:{title:'社群品牌领袖',desc:'你善于用创意表达凝聚人群，并带领团队推动共同愿景。适合职业：社群品牌负责人、活动营销总监、创作者经纪人。',quote:'把热爱变成共同语言，把共鸣带向行动。'},
+  EIR:{title:'技术商业架构师',desc:'你理解技术原理，也擅长研究市场并推动可行方案落地。适合职业：技术商务顾问、解决方案销售、科技产品负责人。',quote:'让技术听懂市场，让市场看见技术。'},
+  ECR:{title:'运营交付专家',desc:'你擅长管理目标、流程和实际交付，让复杂项目稳定运行。适合职业：供应链经理、项目交付经理、门店运营负责人。',quote:'方向清晰，流程可靠，成果准时抵达。'},
+  EIS:{title:'组织效能顾问',desc:'你以研究理解组织和人才，再推动更有效的协作方式。适合职业：管理咨询顾问、组织效能分析师、人力资源策略顾问。',quote:'洞察系统如何运作，也帮助人们发挥所长。'},
+  AIS:{title:'创意教育引导师',desc:'你通过有创意的内容帮助他人探索、学习和表达。适合职业：创意教育导师、博物馆教育策划、儿童内容设计师。',quote:'让灵感成为邀请，让学习成为发现。'},
+  RSE:{title:'行动型团队领班',desc:'你愿意亲自解决问题，也能支持伙伴并带队完成任务。适合职业：现场服务主管、户外项目领队、医疗运营主管。',quote:'一起动手，一起照应，一起完成。'},
+  RSC:{title:'服务流程专员',desc:'你善于具体支持他人，并确保每项服务有序、细致地完成。适合职业：医疗技术协调员、设备服务专员、客户支持主管。',quote:'把每一步照料好，服务便有了可靠的温度。'},
+  RIC:{title:'实证质量分析师',desc:'你通过操作测试和系统记录，找出问题并维护质量标准。适合职业：实验测试工程师、产品质量分析师、食品安全检验员。',quote:'亲自验证，让结论经得起检验。'},
+  IAC:{title:'知识内容架构师',desc:'你深入研究信息，并将其创意化、结构化地传达给受众。适合职业：知识库架构师、教育内容设计师、科学出版编辑。',quote:'把复杂问题讲清楚，也讲得令人想听。'},
+  SAI:{title:'体验研究设计师',desc:'你关注人的感受，通过研究与创意改善服务和体验。适合职业：服务设计师、用户体验研究员、社会创新设计师。',quote:'理解真实感受，设计更好的日常。'},
+  ESI:{title:'人才策略顾问',desc:'你善于沟通激励，也能用分析支持招聘、培养与组织决策。适合职业：人才发展顾问、招聘策略经理、培训咨询顾问。',quote:'发现人的潜能，为成长打开更合适的路径。'},
+  SEC:{title:'人才运营伙伴',desc:'你乐于支持团队发展，并能把人才服务与管理流程衔接起来。适合职业：人力资源业务伙伴、人才运营经理、员工关系专员。',quote:'让支持及时发生，让制度照顾到真实的人。'},
+  EAI:{title:'品牌创新策略师',desc:'你融合创意领导、市场洞察与研究思维，塑造具有辨识度的方向。适合职业：品牌战略顾问、创新营销总监、趋势洞察负责人。',quote:'以想象开场，以洞察定向，以行动留下印记。'},
+  ESI:{title:'组织成长顾问',desc:'你善于推动人和组织共同成长，并用研究提升实际效果。适合职业：组织发展顾问、领导力发展经理、企业学习顾问。',quote:'让个人成长与组织进步彼此成就。'}
+};
+const talentCopy = {
+  R:'动手实践，把想法落成成果',
+  I:'追问规律，拆解复杂问题',
+  A:'创意表达，探索新方案',
+  S:'倾听共情，支持他人成长',
+  E:'整合资源，推动目标达成',
+  C:'梳理信息，守住流程细节'
+};
+const positionLabels = ['核心底色','辅助引擎','独特调味'];
+const talentReadings = {
+  R:[
+    '你倾向于从真实任务和具体对象入手，把模糊目标拆成工具、步骤与可检验的成果。遇到卡点时，你更愿意亲自试做、观察反馈，再逐步修正；这种务实的行动感，能让想法较快落地，也适合需要现场判断和持续改进的工作。',
+    '当研究或创意容易停留在概念阶段时，你会主动追问怎样验证、怎样制作、下一步由谁完成。你带来的不是盲目求快，而是把方案转成小规模试验的能力，让团队尽早看到限制、获得反馈，再决定是否继续投入。',
+    '在以分析或沟通为主的任务里，你仍会留意工具、设备和实际流程是否顺手。你常能提出一个可马上尝试的小办法，用亲手验证补足讨论，让抽象结论更接近现场，也使团队在推进时少一些空转。'
+  ],
+  I:[
+    '你面对新问题时，会先拆解概念、寻找证据，再追问结论背后的因果与边界。相比迅速接受直觉，你更愿意把问题弄清楚，形成可复查的判断；这让你适合需要持续学习、深度分析和独立思考的任务，也能减少被表象带偏。',
+    '当实践或创意方向还不明确时，你会通过查资料、比较案例和梳理变量来建立判断依据。你擅长识别哪些信息真正影响结论，让热情与行动有证据支撑；这份钻研习惯能降低试错成本，也帮助团队把方案建立在更可靠的理解上。',
+    '你会在执行细节或人际信息中发现值得追问的线索，不满足于只处理表面症状。遇到异常时，你倾向回看原因、核对事实，再提出解释；这种冷静的观察力能补上讨论中的盲点，让现场判断更扎实、沟通更有依据。'
+  ],
+  A:[
+    '你习惯用新颖的角度理解问题，并通过文字、视觉、设计或表达把想法变得可感知。你在意作品是否有个性，也愿意尝试非标准路径；这份想象力能打开更多选择，尤其适合需要原创表达、体验设计与持续迭代的工作。',
+    '当分析已经厘清问题、执行也有了方向，你会进一步思考怎样呈现才更容易被理解和记住。你能把复杂内容转成有辨识度的故事、画面或体验，为方案注入感染力；你的创意因此既服务表达，也能帮助成果触达更多人。',
+    '在协作和推进中，你常能用不寻常的表达方式化解僵局，或提出让人眼前一亮的切入点。你不一定追求成为焦点，却善于给团队带来新鲜视角；这份灵活想象让沟通更生动，也让熟悉的任务出现新的可能。'
+  ],
+  S:[
+    '你会自然留意他人的状态和需求，愿意认真倾听，并通过解释、陪伴或实际支持让对方获得帮助。你重视关系中的信任与尊重，擅长促进合作和成长；在教育、服务、咨询等工作里，这种理解人的能力能成为稳定而持久的优势。',
+    '当研究或创作需要回应真实的人时，你会主动把注意力带回使用者的感受、困难和反馈。你能察觉方案是否易懂、是否让人安心，并促成更有温度的协作；这份共情让成果更贴近需求，也提醒团队考虑影响而不只看指标。',
+    '即使主要任务是分析或执行，你也能捕捉对话里的情绪变化，及时调整沟通方式。你愿意让不同的人都能参与讨论，帮忙澄清彼此期待；这种细腻的关系感常在关键时刻减少误解，让合作更顺畅、更愿意继续。'
+  ],
+  E:[
+    '你喜欢明确目标、争取资源并推动事情向前，面对不确定性时往往愿意先承担责任、组织行动。你能把分散的人和信息聚到共同方向，并关注结果与影响；适合需要决策、谈判、开拓或带队的环境，目标清楚时更能发挥行动力。',
+    '当团队已经有了分析或创意，你会进一步判断怎样争取支持、安排资源并推动落地。你不只关心点子好不好，也会思考谁来执行、如何说服关键伙伴；这份推进意识能让讨论进入行动阶段，并让成果更容易被看见和采用。',
+    '即使不是正式负责人，你也常愿意先发起沟通、厘清目标或为想法争取机会。你能在需要时表达立场、带动节奏，同时察觉怎样让他人愿意加入；这种适度的主动性，让团队在犹豫时获得方向和向前一步的动力。'
+  ],
+  C:[
+    '你习惯把信息分类、把步骤安排清楚，并留意准确性、时限和责任边界。面对复杂任务，你会建立可追踪的流程，减少遗漏和反复；这不是拘泥形式，而是相信可靠的秩序能让协作更省心，也让成果稳定达到预期标准。',
+    '当研究或创意方案要交付时，你会检查资料、流程和细节是否完整，帮助团队把好点子变成可持续执行的安排。你善于维护标准、记录过程并发现遗漏；这种组织能力能守住质量，让创新不因疏忽或交接不清而打折。',
+    '在变化较多的协作里，你能记住关键约定、补齐信息并把后续事项整理明白。你带来的细致并非只为挑错，而是让他人知道下一步、减少遗漏；这份稳定感能支撑临场合作，也让重要成果有迹可循、值得信赖。'
+  ]
+};
+const careerGuideMap = {
+  RI:{roles:['产品测试工程师','质量工程师','现场应用工程师'],environment:'适合能动手验证、快速定位问题的技术团队。',avoid:['长期只做抽象规划，缺少实测机会','重复操作却无法追查故障原因']},
+  RA:{roles:['工业设计师','道具制作师','创客教育导师'],environment:'适合边制作边迭代、重视创意落地的工作室。',avoid:['机械重复、没有改进空间的工序','只提方案却无法制作或验证']},
+  RS:{roles:['康复技术助理','户外活动教练','客户体验专员'],environment:'适合有实际行动、能直接改善他人体验的团队。',avoid:['长期独处、缺少服务对象的岗位','只看销售数字、不关注真实需求']},
+  RE:{roles:['活动执行经理','工程项目协调员','渠道拓展专员'],environment:'适合目标清晰、现场决策与推进空间充足的环境。',avoid:['凡事层层审批、无法快速行动','长期重复执行且没有负责范围']},
+  RC:{roles:['设备维护技术员','实验室技师','质量检验员'],environment:'适合流程明确、设备齐全且重视标准的现场。',avoid:['规则频繁变化却没有更新说明','只做理论研究、很少接触实物']},
+  IR:{roles:['故障分析工程师','产品测试工程师','医疗设备研究助理'],environment:'适合能获取数据、开展实验并验证结论的团队。',avoid:['没有工具和数据支持的盲目排查','只赶进度、不允许分析原因']},
+  IA:{roles:['产品经理','数据可视化设计师','独立开发者'],environment:'适合自主度高、鼓励探索并允许试错的团队。',avoid:['严格照模板执行、没有探索空间','机械重复却不能提出新方案']},
+  IS:{roles:['用户研究员','教育评估研究员','公共卫生项目专员'],environment:'适合研究能回应真实需求并改善服务的机构。',avoid:['只看报表、长期接触不到服务对象','研究结论无法反馈到实际工作']},
+  IE:{roles:['商业分析师','战略研究顾问','市场研究专员'],environment:'适合依据证据制定方向、分析成果能影响决策的团队。',avoid:['分析工作与决策完全脱节','长期处理重复事务、没有研究任务']},
+  IC:{roles:['数据分析师','合规分析专员','信息管理专员'],environment:'适合数据标准清楚、重视准确与深度分析的岗位。',avoid:['数据来源混乱且无法核实','规则经常临时改变、缺少记录']},
+  AR:{roles:['工业设计师','服装设计师','展览制作师'],environment:'适合有工作坊和材料支持、创意能快速打样的环境。',avoid:['长期按固定模板复制作品','只做概念汇报、没有制作环节']},
+  AI:{roles:['创意策略师','游戏叙事设计师','科学传播编辑'],environment:'适合自由探索、融合研究与表达的创意团队。',avoid:['纯粹追求速度、不给思考时间','表达方式被固定模板完全限制']},
+  AS:{roles:['内容创作者','艺术教育工作者','纪录片编导'],environment:'适合重视真实受众、允许个人表达与协作的团队。',avoid:['长期闭门创作、没有受众反馈','只追热点数据、不关心内容意义']},
+  AE:{roles:['品牌策划','创意总监','文化项目制作人'],environment:'适合创意能被看见、也有资源推动落地的环境。',avoid:['没有表达空间的严格照章执行','独自创作却不参与影响和推广']},
+  AC:{roles:['视觉编辑','出版设计师','数字内容运营'],environment:'适合审美标准清楚、能细致打磨成品的团队。',avoid:['需求反复变更却没有确认流程','只做粗略初稿、没有精修时间']},
+  SR:{roles:['康复治疗助理','社区服务专员','培训助理'],environment:'适合能面对面支持他人、行动成果看得见的岗位。',avoid:['长期独立作业、缺少人与人互动','只处理报表、无法提供实际帮助']},
+  SI:{roles:['教育研究员','用户体验研究员','社会工作研究助理'],environment:'适合既能深入理解人，也能持续跟进实际改变的团队。',avoid:['长期远离服务对象的纯后台工作','只收集意见、从不反馈结果']},
+  SA:{roles:['艺术教育导师','戏剧教育工作者','公益传播策划'],environment:'适合透过创作、表达和互动支持他人成长的环境。',avoid:['只做技术流程、没有沟通表达','冷漠竞争、缺少合作与反馈']},
+  SE:{roles:['培训师','招聘顾问','团队发展教练'],environment:'适合能建立信任、组织活动并推动人成长的团队。',avoid:['长期独立作业、没有协作对象','只承担安抚任务、没有行动权限']},
+  SC:{roles:['医疗行政专员','学生事务顾问','客户成功专员'],environment:'适合服务流程清楚、沟通支持与细节管理并重的岗位。',avoid:['持续突发且毫无流程的多线任务','强压推销、忽视长期服务关系']},
+  ER:{roles:['活动执行经理','业务拓展代表','现场运营主管'],environment:'适合目标明确、可直接调配资源并快速执行的环境。',avoid:['承担结果却没有资源和权限','长期等待批复、无法采取行动']},
+  EI:{roles:['产品增长经理','投资研究助理','市场策略顾问'],environment:'适合分析能够影响商业方向、成果可持续验证的团队。',avoid:['只执行指标、不参与分析判断','对结果负责却无法影响决策']},
+  EA:{roles:['品牌经理','广告策划','娱乐项目制作人'],environment:'适合创意表达有舞台、推广目标和资源清晰的环境。',avoid:['严格照搬旧方案、无法尝试新表达','只有后台支持、没有影响受众的机会']},
+  ES:{roles:['商务拓展经理','客户顾问','人才招聘顾问'],environment:'适合高质量沟通、合作谈判和关系经营并重的岗位。',avoid:['长期封闭独立作业、缺少沟通','需要说服却没有清晰价值或授权']},
+  EC:{roles:['运营经理','项目经理','销售运营专员'],environment:'适合目标、职责和流程清晰且能协调资源的团队。',avoid:['目标频繁变化、优先级无人确认','承担交付责任却无法调动资源']},
+  CR:{roles:['物流专员','生产计划员','现场质量管理员'],environment:'适合流程明确、现场节奏稳定并重视执行准确的岗位。',avoid:['标准模糊且经常临时改规则','只做文书、没有实际运营环节']},
+  CI:{roles:['商业数据专员','档案信息管理员','财务分析助理'],environment:'适合数据规范、细节准确且允许深入核验的团队。',avoid:['记录来源不明、无法追溯核对','规则经常口头变化、没有留档']},
+  CA:{roles:['出版排版设计师','信息设计师','品牌内容编辑'],environment:'适合结构稳定、重视呈现品质并留有审美空间的团队。',avoid:['只能套用模板、不能优化表达','频繁改稿却没有明确反馈标准']},
+  CS:{roles:['客户运营专员','医疗服务协调员','行政服务主管'],environment:'适合服务对象明确、流程稳定且重视及时回应的岗位。',avoid:['长期不接触服务对象的纯后台事务','无规则的紧急任务与持续打断']},
+  CE:{roles:['项目运营经理','人力资源运营专员','企业行政主管'],environment:'适合职责明确、流程可优化且能协调多人协作的组织。',avoid:['权责不清、所有问题都靠临时协调','没有共同标准、反复返工的团队']}
+};
+function getPersonalSignature(ranking) {
+  const dimensions=ranking.slice(0,3).map(([letter])=>letter);
+  const code=dimensions.join('');
+  const profileKey=code.slice(0,2);
+  const profile=resultMap[profileKey];
+  if(!profile) throw new Error('RIASEC 结果字典缺少组合：'+profileKey);
+  return {code,title:profile.title,quote:profile.quote,dimensions};
+}
+function renderTalentCards(ranking) {
+  const container=document.getElementById('talentCards');
+  const controls=[];
+  const panels=[];
+  container.replaceChildren(...ranking.slice(0,3).map(([letter,score],index)=>{
+    const card=document.createElement('article');
+    card.className='talent-card overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-800/50';
+    card.style.setProperty('--dimension-color',dimensionColors[letter]);
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.className='talent-card-trigger block w-full rounded-2xl p-4 text-left transition hover:bg-slate-700/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400 sm:p-5';
+    trigger.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-controls','talent-reading-'+index);
+    const eyebrow=document.createElement('div');
+    eyebrow.className='flex items-center justify-between gap-2';
+    const number=document.createElement('span');
+    number.className='text-xs tracking-[.2em] text-amber-400';
+    number.textContent='0'+(index+1);
+    const role=document.createElement('span');
+    role.className='rounded-full bg-slate-700/70 px-2.5 py-1 text-xs text-slate-300';
+    role.textContent=positionLabels[index];
+    const indicator=document.createElement('span');
+    indicator.className='ml-auto text-lg leading-none text-amber-300';
+    indicator.setAttribute('aria-hidden','true');
+    indicator.textContent='＋';
+    eyebrow.append(number,role,indicator);
+    const heading=document.createElement('h4');
+    heading.className='mt-4 text-lg font-semibold text-slate-100';
+    heading.textContent=dimensionNames[letter];
+    const copy=document.createElement('p');
+    copy.className='mt-2 text-sm leading-6 text-slate-300';
+    copy.textContent=talentCopy[letter];
+    trigger.append(eyebrow,heading,copy);
+    const panel=document.createElement('div');
+    panel.id='talent-reading-'+index;
+    panel.className='talent-detail';
+    panel.setAttribute('aria-hidden','true');
+    panel.inert=true;
+    const reading=document.createElement('p');
+    reading.className='talent-detail-copy';
+    reading.textContent=talentReadings[letter][index];
+    panel.append(reading);
+    card.append(trigger,panel);
+    controls.push({trigger,indicator});
+    panels.push(panel);
+    trigger.addEventListener('click',()=>{
+      const shouldOpen=trigger.getAttribute('aria-expanded')!=='true';
+      controls.forEach(({trigger:control,indicator:icon},controlIndex)=>{
+        control.setAttribute('aria-expanded','false');
+        icon.textContent='＋';
+        panels[controlIndex].classList.remove('is-open');
+        panels[controlIndex].setAttribute('aria-hidden','true');
+        panels[controlIndex].inert=true;
+      });
+      if(shouldOpen){
+        trigger.setAttribute('aria-expanded','true');
+        indicator.textContent='−';
+        panel.classList.add('is-open');
+        panel.setAttribute('aria-hidden','false');
+        panel.inert=false;
+      }
+    });
+    return card;
+  }));
+}
+function renderCareerGuide(topTwo) {
+  const guide=careerGuideMap[topTwo];
+  if(!guide) throw new Error('职业指南缺少组合：'+topTwo);
+  const fillList=(id,items)=>{
+    const list=document.getElementById(id);
+    list.replaceChildren(...items.map((text,index)=>{
+      const item=document.createElement('li');
+      item.className='flex gap-2';
+      const marker=document.createElement('span');
+      marker.className='career-list-marker shrink-0';
+      marker.textContent=id==='careerFitList'?'0'+(index+1):'•';
+      const copy=document.createElement('span');
+      copy.textContent=text;
+      item.append(marker,copy);
+      return item;
+    }));
+  };
+  fillList('careerFitList',guide.roles);
+  fillList('energyDrainList',guide.avoid);
+  document.getElementById('careerEnvironment').textContent=guide.environment;
+}
+function renderDimensionReport(ranking) {
+  const list = document.getElementById('dimensionReportList');
+
+  list.replaceChildren(...ranking.map(([name, score], index) => {
+    const row = document.createElement('article');
+    row.className = 'dimension-report-row border-b border-slate-700/60 py-4 last:border-b-0';
+    row.style.setProperty('--dimension-color',dimensionColors[name]);
+
+    const heading = document.createElement('div');
+    heading.className = 'flex items-center justify-between gap-3';
+
+    const dimension = document.createElement('div');
+    dimension.className = 'flex min-w-0 items-center gap-2';
+
+    const nameLabel = document.createElement('h4');
+    nameLabel.className = 'dimension-name font-medium';
+    nameLabel.textContent = dimensionNames[name];
+    dimension.append(nameLabel);
+
+    if (index < 3) {
+      const tag = document.createElement('span');
+      tag.className = 'dimension-rank-tag shrink-0 rounded-full px-2 py-1 text-[10px]';
+      tag.textContent = '主导倾向';
+      dimension.append(tag);
+    }
+
+    const scoreLabel = document.createElement('span');
+    scoreLabel.className = 'dimension-score shrink-0 text-sm tabular-nums';
+    scoreLabel.textContent = `${score} 分`;
+    heading.append(dimension, scoreLabel);
+
+    const description = document.createElement('p');
+    description.className = 'mt-2 text-xs leading-6 text-slate-400';
+    description.textContent = dimensionDesc[name];
+
+    row.append(heading, description);
+    return row;
+  }));
+}
+
+const dimensionReportToggle = document.getElementById('dimensionReportToggle');
+const dimensionReportPanel = document.getElementById('dimensionReportPanel');
+function resetDimensionReport() {
+  dimensionReportToggle.setAttribute('aria-expanded', 'false');
+  dimensionReportPanel.setAttribute('aria-hidden', 'true');
+  dimensionReportPanel.classList.remove('open');
+  dimensionReportPanel.style.maxHeight = '0px';
+  dimensionReportPanel.inert = true;
+}
+dimensionReportToggle.addEventListener('click', () => {
+  const isOpen = dimensionReportToggle.getAttribute('aria-expanded') === 'true';
+  dimensionReportToggle.setAttribute('aria-expanded', String(!isOpen));
+  dimensionReportPanel.setAttribute('aria-hidden', String(isOpen));
+
+  if (isOpen) {
+    dimensionReportPanel.style.maxHeight = `${dimensionReportPanel.scrollHeight}px`;
+    requestAnimationFrame(() => {
+      dimensionReportPanel.classList.remove('open');
+      dimensionReportPanel.style.maxHeight = '0px';
+    });
+    dimensionReportPanel.inert = true;
+    return;
+  }
+
+  dimensionReportPanel.inert = false;
+  dimensionReportPanel.classList.add('open');
+  dimensionReportPanel.style.maxHeight = `${dimensionReportPanel.scrollHeight}px`;
+});
+dimensionReportPanel.addEventListener('transitionend', event => {
+  if (event.propertyName === 'max-height' && dimensionReportToggle.getAttribute('aria-expanded') === 'true') {
+    dimensionReportPanel.style.maxHeight = 'none';
+  }
+});
+function showResults(){
+  const ranking=Object.entries(userScores).sort((a,b)=>b[1]-a[1]||dimensions.indexOf(a[0])-dimensions.indexOf(b[0]));
+  const topSix=ranking;
+  const dimensionMaxScores=Object.fromEntries(dimensions.map(name=>[name,Number((questions.filter(item=>item.options.some(option=>Object.hasOwn(option.score,name))).length*SCORE_PER_ANSWER).toFixed(1))]));
+  const signature=getPersonalSignature(ranking);
+  document.getElementById('titleText').textContent=signature.dimensions.join(' - ');
+  document.getElementById('dimensionChain').textContent=signature.dimensions.map(letter=>dimensionNames[letter].slice(2)).join(' - ');
+  document.getElementById('titleLabel').textContent='【'+signature.title+'】';
+  document.getElementById('titleQuote').textContent='“'+signature.quote+'”';
+  renderTalentCards(ranking);
+  renderCareerGuide(signature.dimensions.slice(0,2).join(''));
+  renderDimensionReport(ranking);
+  showScreen('result');
+  requestAnimationFrame(()=>{
+    if(!chart)chart=echarts.init(document.getElementById('radar'));
+    if(!chartResizeObserver){chartResizeObserver=new ResizeObserver(()=>chart?.resize());chartResizeObserver.observe(document.getElementById('radar'))}
+    chart.setOption({animationDuration:700,tooltip:{trigger:'item',backgroundColor:'rgba(7,17,31,.97)',borderColor:'rgba(85,215,255,.38)',textStyle:{color:'#e9f3ff'},formatter:params=>params.name+'<br>'+params.value.map((value,index)=>dimensionNames[topSix[index][0]]+'：'+value+'分').join('<br>')},radar:{center:['50%','53%'],radius:'66%',indicator:topSix.map(([name])=>({name:dimensionNames[name],max:Math.max(SCORE_PER_ANSWER,dimensionMaxScores[name])})),axisName:{color:'#c5d4e4',fontSize:12,formatter:name=>{const letter=dimensions.find(key=>name===dimensionNames[key]);return letter?`{${letter}|${name}}`:name},rich:Object.fromEntries(dimensions.map(letter=>[letter,{color:dimensionColors[letter],fontWeight:700}]))},axisLine:{lineStyle:{color:'rgba(132,165,204,.34)'}},splitLine:{lineStyle:{color:'rgba(132,165,204,.22)'}},splitArea:{areaStyle:{color:['rgba(18,36,58,.18)','rgba(159,131,255,.045)']}}},series:[{type:'radar',data:[{value:topSix.map(([,score])=>score),name:'你的职业倾向',symbol:'circle',symbolSize:7,lineStyle:{color:'#55d7ff',width:2},itemStyle:{color:'#55d7ff',borderColor:'#dffbff',borderWidth:1},areaStyle:{color:'rgba(85,215,255,.18)'}}]}]});chart.resize();
+  });
+}function restart(){userScores=Object.fromEntries(dimensions.map(name=>[name,0]));userAnswers=Array(questions.length).fill(null);questionIndex=0;resetDimensionReport();if(chart){chart.dispose();chart=null}showScreen('welcome')}
+document.getElementById('startBtn').addEventListener('click',()=>{questionIndex=0;userScores=Object.fromEntries(dimensions.map(name=>[name,0]));userAnswers=Array(questions.length).fill(null);renderQuestion();showScreen('quiz')});document.getElementById('previousBtn').addEventListener('click',goToPreviousQuestion);document.getElementById('restartBtn').addEventListener('click',restart);window.addEventListener('resize',()=>chart?.resize());
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
